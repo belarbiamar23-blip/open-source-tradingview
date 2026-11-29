@@ -1,13 +1,12 @@
+
 <!doctype html>
 <html><head><meta charset="utf-8"><title>TradeX</title>
 <script src="theme.js"></script>
 <style>
   * { box-sizing: border-box }
   html, body { margin:0; height:100%; background:var(--bg); color:var(--text); font:13px/1.2 var(--font) }
-  /* Wrapper layout: top bar / [chart | dock | rail] / status bar. Panels plug into the dock. */
   #app { position:absolute; inset:0; display:grid; grid-template-rows:38px 1fr 22px; grid-template-columns:1fr auto 40px }
-  #bar { grid-column:1 / -1; display:flex; align-items:center; gap:8px; padding:0 8px; background:var(--panel);
-         border-bottom:1px solid var(--line); white-space:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:none }
+  #bar { grid-column:1 / -1; display:flex; align-items:center; gap:8px; padding:0 8px; background:var(--panel); border-bottom:1px solid var(--line); white-space:nowrap; overflow-x:auto; overflow-y:hidden; scrollbar-width:none }
   #brand { font-weight:700; letter-spacing:.01em; color:var(--accent); font-size:14px; margin-right:2px }
   .sep { width:1px; height:20px; background:var(--line); flex:none }
   .seg { display:flex; flex:none; gap:1px }
@@ -38,8 +37,7 @@
   #rail { grid-row:2; grid-column:3; background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; align-items:center; padding-top:6px; gap:4px }
   #rail button { width:30px; height:30px; border:0; border-radius:4px; background:transparent; color:var(--dim); cursor:pointer; display:grid; place-items:center }
   #rail button:hover { background:var(--raised); color:var(--text) } #rail button.on { color:var(--accent); background:var(--raised) }
-  #status { grid-column:1 / -1; display:flex; gap:14px; align-items:center; padding:0 10px; background:var(--panel); border-top:1px solid var(--line);
-            font:11px var(--mono); color:var(--dim); white-space:nowrap; overflow:hidden }
+  #status { grid-column:1 / -1; display:flex; gap:14px; align-items:center; padding:0 10px; background:var(--panel); border-top:1px solid var(--line); font:11px var(--mono); color:var(--dim); white-space:nowrap; overflow:hidden }
   .set { padding:10px 12px; border-bottom:1px solid var(--grid) }
   .set h4 { margin:0 0 8px; font-size:11px; font-weight:600; color:var(--dim); letter-spacing:.05em; text-transform:uppercase }
   .set .presets { display:flex; gap:6px; flex-wrap:wrap }
@@ -77,15 +75,13 @@
   #restart:disabled { opacity:.6; cursor:default }
   #restartMsg { color:var(--accent); white-space:nowrap }
   #restartMsg:empty { display:none }
-  /* Indicators dialog (TradingView layout: search, left sections, right list) */
   #indDlg { position:fixed; inset:0; z-index:50; background:#0008; display:flex; align-items:center; justify-content:center }
   #indDlg[hidden] { display:none }
   .dlg { width:min(880px, 94vw); height:min(640px, 88vh); background:var(--panel); border:1px solid var(--line); border-radius:8px; box-shadow:0 20px 60px #000c; display:flex; flex-direction:column; overflow:hidden }
   .dlg-h { display:flex; align-items:center; justify-content:space-between; padding:16px 20px 10px; font-size:18px; font-weight:600 }
   .dlg-x { background:none; border:0; color:var(--dim); font-size:24px; line-height:1; cursor:pointer; padding:0 4px } .dlg-x:hover { color:var(--text) }
   .dlg-s { padding:0 20px 12px; border-bottom:1px solid var(--line) }
-  .dlg-s input { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:9px 12px 9px 34px; font:inherit; font-size:14px;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23958c7e' stroke-width='1.6'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:11px 50% }
+  .dlg-s input { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:6px; padding:9px 12px 9px 34px; font:inherit; font-size:14px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23958c7e' stroke-width='1.6'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:11px 50% }
   .dlg-s input:focus { outline:none; border-color:var(--accent) }
   .dlg-b { flex:1; display:flex; min-height:0 }
   .dlg-nav { width:200px; flex:none; border-right:1px solid var(--line); padding:8px; overflow:auto; display:flex; flex-direction:column; gap:1px }
@@ -113,7 +109,6 @@
   .dlg-row.chart .sub { grid-column:2 / 4; max-width:none; white-space:normal }
   .dlg-row .acts { grid-column:3; grid-row:1; display:flex; gap:6px }
   .dlg-empty { padding:14px 12px; color:var(--dim); font-size:12px; line-height:1.5 }
-  /* Symbol Search (TradingView layout: search, category tabs, source filter, ranked rows) */
   #symDlg { position:fixed; inset:0; z-index:50; background:#0008; display:flex; align-items:flex-start; justify-content:center; padding-top:min(9vh, 80px) }
   #symDlg[hidden] { display:none }
   .dlg.sy { width:min(820px, 94vw); height:min(660px, calc(100vh - 2 * min(9vh, 80px))) }
@@ -149,7 +144,6 @@
     .sy-logo { grid-row:1 / 3 } .sy-sym { grid-column:2 } .sy-type { grid-column:3; grid-row:1 } .sy-desc { grid-column:2; grid-row:2 } .sy-tags { grid-column:3; grid-row:2 }
     .sy-foot span:first-child { display:none } .sy-tabs, .sy-bar { padding-left:14px; padding-right:14px } .dlg.sy .dlg-s { padding-left:14px; padding-right:14px }
   }
-  /* Pine Editor (dock panel) */
   #dock.wide { width:min(560px, 48vw); display:flex; flex-direction:column; overflow:hidden }
   .pe-bar { display:flex; gap:6px; padding:8px 10px; border-bottom:1px solid var(--line); flex-wrap:wrap }
   .pe-pick { flex:1; min-width:120px }
@@ -187,16 +181,13 @@
 </div>
 <script src="pine_convert.js"></script><script src="pine_style.js"></script><script src="ind_core.js"></script><script src="pine_library.js"></script><script src="ind_dialog.js"></script><script src="pine_editor.js"></script>
 <script>
-// TradeX: one shell over every broker and every chart engine.
-// Broker switch keeps the instrument (gold stays gold); engine switch keeps instrument, broker and timeframe.
 const ENGINES = [["vela", "Vela"], ["lightweight", "Lightweight"], ["klinechart", "KLineChart"]];
 const TFS = [["M1", "1m"], ["M5", "5m"], ["M15", "15m"], ["M30", "30m"], ["H1", "1H"], ["H4", "4H"], ["D1", "D"]];
 const SHORT = { arm: "RMT", bybit: "BYB", deriv: "DER", mt5: "MT5", binance: "BIN" };
-// The server may send a short name per broker (remote MT5 setting, plugin sources); else the table above.
 const shortOf = (b) => ((DATA && DATA.brokers || []).find((x) => x.id === b) || {}).short || SHORT[b] || b.slice(0, 3).toUpperCase();
 const $ = (id) => document.getElementById(id);
 let DATA = { brokers: [], instruments: [] }, BY_TICKER = new Map(), status = {};
-let st = { engine: "vela", key: "XAUUSD", broker: "", ticker: "", tf: "M1" };   // first visit: gold on the first feed that has it (remote MT5, else Deriv)
+let st = { engine: "vela", key: "XAUUSD", broker: "", ticker: "", tf: "M1" };
 try { Object.assign(st, JSON.parse(localStorage.getItem("chartHub") || "{}")); } catch (_) {}
 const save = () => { try { localStorage.setItem("chartHub", JSON.stringify(st)); } catch (_) {} };
 const inst = (k) => DATA.instruments.find((i) => i.key === k);
@@ -204,7 +195,7 @@ const inst = (k) => DATA.instruments.find((i) => i.key === k);
 async function init() {
   DATA = await (await fetch("/api/instruments")).json();
   DATA.instruments.forEach((i) => Object.entries(i.brokers).forEach(([b, opts]) => opts.forEach((o) => BY_TICKER.set(o.ticker, { key: i.key, broker: b }))));
-  if (!inst(st.key) || !inst(st.key).brokers[st.broker]) {  // first visit, or saved market gone (feed off / delisted): gold on the first feed that has it
+  if (!inst(st.key) || !inst(st.key).brokers[st.broker]) {
     const g = inst("XAUUSD"), b = g && (g.brokers.arm ? "arm" : g.brokers.deriv ? "deriv" : Object.keys(g.brokers)[0]);
     Object.assign(st, b ? { key: "XAUUSD", broker: b, ticker: g.brokers[b][0].ticker } : { key: "XAUUSD", broker: "deriv", ticker: "frxXAUUSD" });
   }
@@ -217,8 +208,12 @@ async function init() {
 }
 function btn(text, fn, id) { const b = document.createElement("button"); b.textContent = text; b.dataset.id = id; b.onclick = fn; return b; }
 
-// Cover the chart while a switch is in flight, so a new label never sits on old candles.
-// A chart that cannot load keeps trying by itself every 15 s; the Restart button in the status bar forces it.
+// An unused feed has no status yet, so its indicator stays neutral instead of showing an error.
+function feedDotClass(s) {
+  if (!s || s.msg === "standby (not tested)") return "";
+  return s.ok ? "ok" : "bad";
+}
+
 let pending = null, coverTimer = null, coverRetry = null;
 function retryLoad() { clearTimeout(coverRetry); coverRetry = setTimeout(() => { if (pending) loadEngine(); }, 15000); }
 function cover(ticker) {
@@ -226,7 +221,6 @@ function cover(ticker) {
   $("coverText").textContent = `Loading ${ticker} ...`; $("cover").hidden = false;
   coverTimer = setTimeout(() => { if (pending) { $("coverText").textContent = `${ticker}: no candles after 20 s. Trying again by itself; or press Restart chart below.`; retryLoad(); } }, 20000);
 }
-// Restart button. Remote MT5 has a server side to restart (the chart server runs the steps); any other feed reconnects when the chart reloads.
 async function restartChart() {
   const b = $("restart"), msg = $("restartMsg"); b.disabled = true;
   try {
@@ -241,11 +235,10 @@ async function restartChart() {
 }
 function loadEngine() {
   cover(st.ticker);
-  $("layout").value = "";  // a freshly loaded engine starts with one chart
+  $("layout").value = "";
   reapply = true; liveIds = {};
   $("frame").src = `${st.engine}.html?symbol=${encodeURIComponent(st.ticker)}&tf=${st.tf}&embed=1`;
 }
-// Switch inside the running engine (Vela keeps its indicators and drawings).
 function push() {
   save(); paint();
   const w = $("frame").contentWindow;
@@ -276,31 +269,26 @@ function paint() {
     const has = !!(i && i.brokers[b.dataset.id]), s = status[b.dataset.id];
     b.disabled = !has; b.classList.toggle("on", b.dataset.id === st.broker);
     b.title = (has ? "" : "Not offered by this broker. ") + (s ? s.msg : "");
-    b.querySelector(".dot").className = "dot" + (s ? (s.ok ? " ok" : " bad") : "");
+    b.querySelector(".dot").className = "dot " + feedDotClass(s);
   });
   const opts = (i && i.brokers[st.broker]) || [];
   const v = $("variant"); v.hidden = opts.length < 2; v.innerHTML = "";
   opts.forEach((o) => v.add(new Option(o.label || o.ticker, o.ticker)));
   v.value = st.ticker;
-  $("ticker").textContent = st.ticker;
 }
 $("variant").onchange = (e) => { st.ticker = e.target.value; push(); };
 
-// Instrument search: the TradingView-style Symbol Search window lives in symbol_search.js.
-
-// The engine reports symbol/timeframe changes made inside it, so the shell stays in step.
 window.addEventListener("message", (e) => {
   if (e.origin !== location.origin || !e.data) return;
   if (e.data.evt === "loaded") {
     if (e.data.symbol !== pending) return;
-    if (e.data.error && /hidden from the list/.test(e.data.error)) {  // no data at this broker: say so once, refresh the list, no retry loop
+    if (e.data.error && /hidden from the list/.test(e.data.error)) {
       $("coverText").textContent = e.data.error + "."; pending = null; clearTimeout(coverTimer); clearTimeout(coverRetry);
       fetch("/api/instruments").then((r) => r.json()).then((d) => { DATA = d; BY_TICKER.clear(); DATA.instruments.forEach((i) => Object.entries(i.brokers).forEach(([b, opts]) => opts.forEach((o) => BY_TICKER.set(o.ticker, { key: i.key, broker: b })))); paint(); });
       return;
     }
     if (e.data.error) { $("coverText").textContent = `${pending}: ${e.data.error}. Trying again by itself; or press Restart chart below.`; retryLoad(); return; }
     pending = null; clearTimeout(coverTimer); clearTimeout(coverRetry); $("cover").hidden = true;
-    // a fresh engine: put the saved layout (drawings, chart settings) back, then the saved indicators (layouts.js)
     if (reapply) { reapply = false; (window.layoutsBeforeReapply ? layoutsBeforeReapply() : Promise.resolve()).then(() => { reapplyAll(); for (const k in CAT) if (k.startsWith("vela:")) delete CAT[k]; indChanged(); }); }
     return;
   }
@@ -313,10 +301,10 @@ window.addEventListener("message", (e) => {
   if (e.data.evt === "hud") { $("hud").textContent = e.data.text; return; }
   if (e.data.evt !== "market") return;
   const { symbol, tf } = e.data; if (!symbol) return;
-  if (symbol === st.ticker && (!tf || tf === st.tf)) return;  // our own switch echoed back
+  if (symbol === st.ticker && (!tf || tf === st.tf)) return;
   const m = BY_TICKER.get(symbol);
   if (m) Object.assign(st, { key: m.key, broker: m.broker });
-  else st.key = symbol;  // a symbol outside the instrument map: shown raw
+  else st.key = symbol;
   st.ticker = symbol; if (tf) st.tf = tf;
   save(); paint();
 });
@@ -328,15 +316,17 @@ async function pollStatus() {
 }
 function paintStatus() {
   const L = $("lights"); L.innerHTML = "";
-  DATA.brokers.forEach((b) => { const s = status[b.id] || {}, x = document.createElement("span");
-    x.innerHTML = `<span class="dot ${s.ok ? "ok" : "bad"}"></span>${shortOf(b.id)}`; x.title = `${b.name}: ${s.msg || ""}`; x.style.marginRight = "10px"; L.appendChild(x); });
+  DATA.brokers.forEach((b) => {
+    const s = status[b.id] || {}, x = document.createElement("span");
+    x.innerHTML = `<span class="dot ${feedDotClass(s)}"></span>${shortOf(b.id)}`;
+    x.title = `${b.name}: ${s.msg || "standby (not tested)"}`;
+    x.style.marginRight = "10px"; L.appendChild(x);
+  });
   if (openPanel === "feeds") renderFeeds();
 }
 
-// ---- Dock panels (right side). Each panel is one render function; more plug in here later. ----
 const PANELS = { feeds: renderFeeds, settings: renderSettings, pine: renderPine };
 
-// ---- Settings: theme preset, font, candle and interface colours. Saved for every engine; applied live. ----
 function themeChanged() {
   HubThemeApply();
   const w = $("frame").contentWindow; if (w) w.postMessage({ cmd: "theme" }, location.origin);
@@ -362,11 +352,10 @@ function renderSettings() {
   const cs = colors("Candles", [["up", "Rising candle"], ["down", "Falling candle"]]);
   const ib = document.createElement("label"), ibx = document.createElement("input"); ibx.type = "checkbox"; ibx.checked = s.indicatorBars;
   ib.append("Let indicators recolour candles", ibx); ib.title = "Off: your two colours always win. On: an indicator using Pine barcolor() may paint candle bodies."; cs.appendChild(ib);
-  ibx.onchange = () => { HubSettingsSave({ ...HubSettingsLoad(), indicatorBars: ibx.checked }); loadEngine(); };  // indicators re-run with the new rule
-  // Symbol watermark strength (Vela engine; it sits behind the candles). 0 = hidden, Vela default 5.
+  ibx.onchange = () => { HubSettingsSave({ ...HubSettingsLoad(), indicatorBars: ibx.checked }); loadEngine(); };
   const wl = document.createElement("label"), wr = document.createElement("input"), wv = document.createElement("span");
   wr.type = "range"; wr.min = "0"; wr.max = "40"; wr.step = "1"; wr.value = String(s.watermark); wv.textContent = s.watermark + "%";
-  if (window.TRADEX_WEB) {   // candle look (web chart only)
+  if (window.TRADEX_WEB) {
     const cl = document.createElement("label"), cs2 = document.createElement("select");
     [["matte_lift", "Matte 3D + Lift"], ["matte", "Matte 3D"], ["lift", "Lift (shadow)"], ["flat", "Flat"]].forEach(([k, t]) => cs2.add(new Option(t, k)));
     cs2.value = s.candleLook; cl.append("Candle look", cs2); cl.title = "How candle bodies are drawn. Heikin Ashi (Chart settings > Type) uses the same look."; cs.appendChild(cl);
@@ -381,13 +370,16 @@ function renderSettings() {
   r.onclick = () => { HubSettingsSave({ ...HubSettingsLoad(), overrides: {} }); themeChanged(); }; ui.appendChild(r);
 }
 let openPanel = null;
-// Candle colours changed inside a chart's own Chart settings: same saved theme, refresh here (2026-11-25).
 addEventListener("message", (e) => { if (e.origin === location.origin && e.data && e.data.evt === "theme:changed") { HubThemeApply(); if (openPanel === "settings") renderSettings(); if (window.layoutsDirty) window.layoutsDirty(); } });
 function renderFeeds() {
   const d = $("dock"); d.innerHTML = "<h3>Feeds</h3>";
-  DATA.brokers.forEach((b) => { const s = status[b.id] || {}, r = document.createElement("div"); r.className = "row";
-    r.innerHTML = `<b><span class="dot ${s.ok ? "ok" : "bad"}"></span></b><span></span>`;
-    r.children[0].append(b.name); r.children[1].textContent = s.msg || "-"; d.appendChild(r); });
+  DATA.brokers.forEach((b) => {
+    const s = status[b.id] || {}, r = document.createElement("div"); r.className = "row";
+    r.innerHTML = `<b><span class="dot ${feedDotClass(s)}"></span></b><span></span>`;
+    r.children[0].append(b.name);
+    r.children[1].textContent = s.msg || "standby (not tested)";
+    d.appendChild(r);
+  });
 }
 function openPanelByName(name) {
   openPanel = name;
@@ -395,21 +387,17 @@ function openPanelByName(name) {
   $("dock").classList.remove("wide"); $("dock").hidden = !openPanel; if (openPanel) PANELS[openPanel]();
 }
 document.querySelectorAll("#rail button").forEach((b) => (b.onclick = () => {
-  if (b.dataset.panel === "indicators") return openIndDlg();  // TradingView-style dialog, not a dock panel
+  if (b.dataset.panel === "indicators") return openIndDlg();
   openPanelByName(openPanel === b.dataset.panel ? null : b.dataset.panel);
 }));
-// "/" opens the Indicators dialog (TradingView's shortcut) when not typing.
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("indDlg") && !$("indDlg").hidden) { closeIndDlg(); return; } if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); openIndDlg(); } });
 
-// Layout (Vela only): the engine rebuilds its grid on the current market.
 $("layout").onchange = (e) => { const w = $("frame").contentWindow; if (w) w.postMessage({ cmd: "layout", layout: e.target.value }, location.origin); };
 
-// UTC clock in the status bar (all market times in this project are UTC).
 setInterval(() => { $("clock").textContent = new Date().toISOString().slice(11, 19) + " UTC"; }, 1000);
 init();
 </script>
 <script>
-// Top bar wider than the window: a mouse wheel scrolls it sideways (wheel-to-sideways; touchpads already do this).
 document.getElementById("bar").addEventListener("wheel", (e) => {
   const b = e.currentTarget;
   if (b.scrollWidth <= b.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
