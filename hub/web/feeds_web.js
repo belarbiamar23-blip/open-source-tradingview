@@ -1,3 +1,4 @@
+
 // TradeX web beta: the visitor's own browser fetches free exchange data (no TradeX server, no key, no cost).
 // One adapter per feed, same contract as the desktop server's /api/bars and live stream:
 //   history(ticker, tf, limit, toMs) -> candles oldest first, time in epoch SECONDS, at most `limit`, none newer than toMs
@@ -208,13 +209,12 @@
     live(t, tf, onBar) { return pollLive(okx, t, tf, onBar); },
   };
 
+  // Available feeds: connections are opened only when a chart uses them.
   const feeds = { binance, bybit, deriv, coinbase, kraken, okx };
-  // Status lights: one cheap check per feed at start, then whatever the charts saw last.
-  const PROBE = {
-    binance: () => binance.history("BTCUSD", "M1", 1), bybit: () => bybit.history("BYBIT_BTCUSDT", "M1", 1),
-    deriv: () => deriv.history("frxEURUSD", "M1", 1), coinbase: () => coinbase.history("CB_BTC-USD", "D1", 1),
-    kraken: () => kraken.history("KRK_XBTUSD", "D1", 1), okx: () => okxRows("candles", "BTC-USDT", "D1", 1).then(() => mark("okx", true, "ok")),
-  };
-  function probeAll() { for (const [id, f] of Object.entries(PROBE)) if (!health[id]) { health[id] = { ok: false, msg: "checking ...", at: 0 }; f().catch(() => {}); } }
+
+  // Compatibility with api_shim.js: intentionally does nothing.
+  // Feed health is updated only by actual feed activity.
+  function probeAll() {}
+
   window.TXWebFeeds = { feeds, health, probeAll, SEC };
 })();
