@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign in to TradeX</title>
@@ -8,7 +9,6 @@
   * { box-sizing:border-box }
   html,body { margin:0; height:100%; background:var(--bg); color:var(--mid); font:14px/1.5 var(--font); overflow:hidden }
   canvas#bg { position:fixed; inset:0; width:100%; height:100%; display:block }
-  /* Portrait: left side, melting into the chart on its right edge and at the bottom. */
   .portrait { position:fixed; left:0; top:0; bottom:0; width:min(50vw, 760px); pointer-events:none;
     background:url("brand/portrait.webp") 38% 18% / cover no-repeat;
     -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 46%,transparent 96%), linear-gradient(0deg,transparent 0%,#000 22%);
@@ -21,7 +21,6 @@
   .quote i { display:block; margin-top:14px; color:var(--dim); font-size:12px; font-style:normal }
   .brand { position:fixed; top:22px; left:clamp(20px,4vw,56px); display:flex; align-items:center; gap:10px; color:var(--hi); font-weight:700; font-size:16px; text-decoration:none; z-index:3 }
   .brand img { width:28px; height:28px; border-radius:7px }
-  /* Sign-in card: right half, frosted glass over the candles. */
   main { position:fixed; top:0; bottom:0; right:0; width:50vw; display:grid; place-items:center; padding:24px; z-index:2 }
   .card { width:min(400px,100%); padding:34px 32px 26px; border-radius:14px; background:rgba(19,20,22,.72); border:1px solid rgba(232,236,238,.08);
     box-shadow:inset 0 1px 0 rgba(232,236,238,.06), 0 30px 80px rgba(0,0,0,.55); backdrop-filter:blur(18px) saturate(140%); -webkit-backdrop-filter:blur(18px) saturate(140%);
@@ -67,7 +66,6 @@
 </div></main>
 <script src="glitch.js"></script>
 <script>
-// ---- Live candles behind the page (same idea as the waitlist background, in the TradeX brand colours). ----
 (function () {
   const cv = document.getElementById("bg"), ctx = cv.getContext("2d"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const UP = "70,167,111", DN = "214,91,75";
@@ -89,7 +87,6 @@
     ctx.strokeStyle = "rgba(232,236,238,0.035)"; ctx.fillStyle = "rgba(180,188,191,0.28)"; ctx.font = "10px Consolas, monospace"; ctx.textBaseline = "middle";
     for (let i = 0; i <= 6; i++) { const gy = Math.round(top + (i / 6) * (h - top - bot)) + 0.5; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w - gut, gy); ctx.stroke(); if (gut) ctx.fillText((hi - ((gy - top) / (h - top - bot)) * (hi - lo)).toFixed(2), w - gut + 10, gy); }
     const split = w >= 860 ? Math.round(w * 0.5) : 0, n = candles.length, X = (i) => w - gut - STEP / 2 - (n - 1 - i) * STEP - offset;
-    // Left (behind the portrait): the price as a soft line with a green glow.
     if (split) {
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, split + 2, h); ctx.clip();
       const pts = []; for (let i = 0; i < n; i++) { const x = X(i); if (x < -STEP * 2) continue; if (x > split + STEP) break; pts.push([x, Y(candles[i].c)]); }
@@ -103,7 +100,6 @@
       }
       ctx.restore();
     }
-    // Right (behind the sign-in card): candles.
     ctx.save(); ctx.beginPath(); ctx.rect(split, 0, w - split, h); ctx.clip();
     for (let i = 0; i < n; i++) {
       const c = candles[i], x = X(i); if (x < split - STEP || x > w) continue;
@@ -113,7 +109,6 @@
       ctx.fillStyle = `rgba(${col},${0.42 * fade})`; ctx.fillRect(Math.round(x - BODY / 2), y1, BODY, Math.max(1, y2 - y1));
     }
     ctx.restore();
-    // Last price line + tag.
     const lp = candles[n - 1].c, ly = Math.round(Y(lp)) + 0.5, up = lp >= candles[n - 1].o;
     ctx.setLineDash([3, 4]); ctx.strokeStyle = `rgba(${up ? UP : DN},0.55)`; ctx.beginPath(); ctx.moveTo(split, ly); ctx.lineTo(w - gut, ly); ctx.stroke(); ctx.setLineDash([]);
     if (gut) { ctx.fillStyle = `rgb(${up ? UP : DN})`; ctx.fillRect(w - gut + 4, ly - 9, gut - 8, 18); ctx.fillStyle = "#0a0a0b"; ctx.font = "600 10px Consolas, monospace"; ctx.fillText(lp.toFixed(2), w - gut + 9, ly); }
@@ -132,37 +127,49 @@
   if (!reduce) requestAnimationFrame(frame);
 })();
 
-// Preview of the sign-in glitch without signing in: open signin.html#fx and click anywhere.
 if (location.hash === "#fx") addEventListener("click", (e) => { if (!e.target.closest("button,a") && window.TXGlitch) TXGlitch.play(); });
 
-// ---- Sign in (Supabase; only the methods switched on in Supabase are offered). ----
 (async function () {
   requestAnimationFrame(() => { document.getElementById("portrait").classList.add("on"); document.getElementById("card").classList.add("on"); });
   const box = document.getElementById("providers"), err = document.getElementById("err");
   const NAMES = { google: "Google", github: "GitHub" };
   let cfg = {}, on = [];
+
   try { cfg = await (await fetch("auth_config.json", { cache: "no-store" })).json(); } catch (_) {}
-  try { const st = await (await fetch(cfg.url + "/auth/v1/settings", { headers: { apikey: cfg.anonKey } })).json(); on = ["google", "github"].filter((p) => st.external && st.external[p]); } catch (_) {}
+
+  // Empty configuration: keep sign-in disabled without contacting Supabase or external icon services.
+  if (!cfg.url || !cfg.anonKey) {
+    err.textContent = "Sign-in is not available right now. You can still use TradeX without an account.";
+    return;
+  }
+
+  try {
+    const st = await (await fetch(cfg.url + "/auth/v1/settings", { headers: { apikey: cfg.anonKey } })).json();
+    on = ["google", "github"].filter((p) => st.external && st.external[p]);
+  } catch (_) { on = []; }
+
   const order = ["google", "github"];
   box.innerHTML = order.map((p) => on.includes(p)
     ? `<button class="pv" data-p="${p}"><img src="https://cdn.simpleicons.org/${p}/e8ecee" alt="">Continue with ${NAMES[p]}</button>`
     : `<button class="pv soon" disabled><img src="https://cdn.simpleicons.org/${p}/797e86" alt="">${NAMES[p]} <em>soon</em></button>`).join("");
+
   if (!on.length) { err.textContent = "Sign-in is not available right now. You can still use TradeX without an account."; return; }
+
   await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   const sb = supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: "pkce" } });
   const { data } = await sb.auth.getSession();
-  if (data.session) {   // signed in: greet, then open the chart
+
+  if (data.session) {
     const u = data.session.user, m = u.user_metadata || {}, name = String(m.full_name || m.user_name || "").split(" ")[0];
     document.querySelector("#card h1").textContent = "Welcome back" + (name ? ", " + name : "");
     document.querySelector("#card .sub").textContent = "Opening your charts ...";
     box.innerHTML = ""; document.querySelectorAll("#card .or, #card .guest, #card .fine").forEach((x) => (x.hidden = true));
-    setTimeout(() => location.replace("../hub.html"), 1400); return;   // the chart page plays the glitch (Enter screen = sound)
+    setTimeout(() => location.replace("../hub.html"), 1400); return;
   }
+
   box.onclick = async (e) => {
     const b = e.target.closest("button[data-p]"); if (!b) return;
     box.querySelectorAll("button").forEach((x) => (x.disabled = true)); b.lastChild.textContent = "Opening " + NAMES[b.dataset.p] + "..."; err.textContent = "";
-    // Sign-in glitch: sound + screen tear on the click (the only moment browsers allow sound); the chart page plays the
-    // screen part again when the person lands back signed in (flag in this tab's sessionStorage).
     if (window.TXGlitch) await TXGlitch.play({ ms: 700 });
     const { error } = await sb.auth.signInWithOAuth({ provider: b.dataset.p, options: { redirectTo: location.origin + "/hub.html" } });
     if (error) { err.textContent = "Sign-in could not start: " + error.message; box.querySelectorAll("button[data-p]").forEach((x) => (x.disabled = false)); }
