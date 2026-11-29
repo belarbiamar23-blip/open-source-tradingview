@@ -1,3 +1,4 @@
+
 // TradeX web beta: answers the pages' server calls (/api/..., the live-candle WebSocket) inside the browser, so the
 // desktop pages run unchanged as a static site. Loaded first in <head> of every page of the web build only
 // (scripts/build_web.py); the desktop app never loads it. Needs web/feeds_web.js before it.
@@ -78,10 +79,16 @@
     return layouts(p, q, body);
   }
 
+  // Report only real feed activity. Unused feeds remain in standby.
   function status() {
-    F.probeAll();
     const out = {};
-    for (const id of Object.keys(F.feeds)) { const h = F.health[id] || {}; out[id] = { ok: !!h.ok, msg: h.ok ? "answering from your browser" : h.msg || "checking ..." }; }
+    for (const id of Object.keys(F.feeds)) {
+      const h = F.health[id] || {};
+      out[id] = {
+        ok: !!h.ok,
+        msg: h.msg || "standby (not tested)"
+      };
+    }
     return out;
   }
 
@@ -194,5 +201,4 @@
     b.querySelector(".x").onclick = () => { b.remove(); document.documentElement.classList.remove("txweb-banner"); try { sessionStorage.setItem("txwebBanner", "0"); } catch (_) {} };
     document.body.appendChild(b); document.documentElement.classList.add("txweb-banner");
   });
-  F.probeAll();
 })();
